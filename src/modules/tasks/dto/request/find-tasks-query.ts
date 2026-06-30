@@ -1,4 +1,4 @@
-import { IsIn, IsInt, IsOptional, IsString, Min } from "class-validator";
+import { IsInt, IsOptional, IsString, Min } from "class-validator";
 import { Type } from "class-transformer";
 
 export class FindTasksQuery {
@@ -6,23 +6,15 @@ export class FindTasksQuery {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page = 1;
+  page?: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  limit = 10;
+  limit?: number;
 
   @IsOptional()
   @IsString()
   search?: string;
-
-  @IsOptional()
-  @IsIn(["completed"])
-  sortBy: "completed";
-
-  @IsOptional()
-  @IsIn(["asc", "desc"])
-  order: "asc" | "desc" = "desc";
 }

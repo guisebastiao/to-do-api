@@ -23,36 +23,37 @@ export class TaskRepository {
     });
   }
 
-  public async findAllTasksByUser(
-    user: User,
-    { page, limit, search, order, sortBy }: FindTasksQuery,
-  ): Promise<Task[]> {
+  public async findAllTasksByUser(user: User, query: FindTasksQuery): Promise<Task[]> {
+    const { page = 1, limit = 20, search = "" } = query;
+
     return await this.prisma.task.findMany({
       where: {
         user: {
           id: user.id,
         },
-        ...(search && {
-          OR: [
-            {
-              title: {
-                contains: search,
-                mode: "insensitive",
-              },
+        OR: [
+          {
+            title: {
+              contains: search,
+              mode: "insensitive",
             },
-            {
-              description: {
-                contains: search,
-                mode: "insensitive",
-              },
+          },
+          {
+            description: {
+              contains: search,
+              mode: "insensitive",
             },
-          ],
-        }),
+          },
+        ],
       },
-      orderBy:
-        sortBy === "completed"
-          ? [{ completed: "desc" }, { createdAt: order }]
-          : [{ createdAt: order }],
+      orderBy: [
+        {
+          completed: "asc",
+        },
+        {
+          createdAt: "desc",
+        },
+      ],
       skip: (page - 1) * limit,
       take: limit,
     });
@@ -64,6 +65,17 @@ export class TaskRepository {
         user: {
           id: user.id,
         },
+      },
+    });
+  }
+
+  public async countTasksCompletedByUser(user: User): Promise<number> {
+    return await this.prisma.task.count({
+      where: {
+        user: {
+          id: user.id,
+        },
+        completed: true,
       },
     });
   }

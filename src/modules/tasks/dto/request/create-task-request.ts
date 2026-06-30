@@ -6,6 +6,6 @@ export class CreateTaskRequest {
   title: string;
 
   @IsOptional()
-  @MaxLength(255)
+  @MaxLength(2000)
   description?: string;
 }

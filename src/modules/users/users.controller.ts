@@ -3,7 +3,7 @@ import { Controller, Post, Body, HttpStatus, HttpCode, Get } from "@nestjs/commo
 import { UserResponse } from "@/modules/users/dto/response/user-response";
 import { SuccessResponse } from "@/common/dto/response/success-response";
 import { AuthUser } from "@/common/decorators/auth-user.decorator";
-import { type User } from "@/database/generated/prisma/browser";
+import { type User } from "@/database/generated/prisma/client";
 import { UsersService } from "@/modules/users/users.service";
 import { Public } from "@/common/decorators/auth.decorator";
 

@@ -1,7 +1,13 @@
 import { Injectable, CanActivate, ExecutionContext } from "@nestjs/common";
+import { COOKIE_NAME, IS_PUBLIC_KEY } from "@/common/constants";
+import { User } from "@/database/generated/prisma/client";
 import { AuthService } from "@/modules/auth/auth.service";
-import { IS_PUBLIC_KEY } from "@/common/constants";
 import { Reflector } from "@nestjs/core";
+import { Request } from "express";
+
+interface RequestAuthenticated extends Request {
+  user: User;
+}
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -20,8 +26,8 @@ export class AuthGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest();
-    const token = request.headers.authorization?.split(" ")[1];
+    const request = context.switchToHttp().getRequest<RequestAuthenticated>();
+    const token = request.cookies?.[COOKIE_NAME];
 
     if (!token) {
       return false;

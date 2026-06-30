@@ -1,9 +1,9 @@
+import { PagingTaskResponse } from "@/modules/tasks/dto/response/paging-task-response";
 import { UpdateTaskRequest } from "@/modules/tasks/dto/request/update-task-response";
 import { CreateTaskRequest } from "@/modules/tasks/dto/request/create-task-request";
 import { FindTasksQuery } from "@/modules/tasks/dto/request/find-tasks-query";
 import { TaskRepository } from "@/modules/tasks/repository/task.repository";
 import { TaskResponse } from "@/modules/tasks/dto/response/task-response";
-import { PagingResponse } from "@/common/dto/response/paging-response";
 import { ListResponse } from "@/common/dto/response/list-response";
 import { TaskMapper } from "@/modules/tasks/mapper/task.mapper";
 import { Injectable, NotFoundException } from "@nestjs/common";
@@ -22,18 +22,22 @@ export class TasksService {
   }
 
   async findAll(user: User, query: FindTasksQuery): Promise<ListResponse<TaskResponse>> {
-    const [tasks, count] = await Promise.all([
+    const [tasks, count, completedCount] = await Promise.all([
       this.taskRepository.findAllTasksByUser(user, query),
       this.taskRepository.countTasksByUser(user),
+      this.taskRepository.countTasksCompletedByUser(user),
     ]);
 
     const taskResponses = tasks.map((task) => this.taskMapper.toResponse(task));
 
-    const paging = PagingResponse.of(
+    const { page = 1, limit = 20 } = query;
+
+    const paging = PagingTaskResponse.ofTask(
       count,
-      Math.ceil(count / query.limit),
-      query.page,
-      query.limit,
+      Math.ceil(count / limit),
+      page,
+      limit,
+      completedCount,
     );
 
     return ListResponse.of(taskResponses, paging);

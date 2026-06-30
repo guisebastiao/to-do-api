@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { UserRepository } from "@/modules/users/repository/user.repository";
-import { LoginResponse } from "@/modules/auth/dto/response/login-response";
 import { LoginRequest } from "@/modules/auth/dto/request/login-request";
 import { User } from "@/database/generated/prisma/browser";
 import { JwtService } from "@nestjs/jwt";
@@ -13,7 +12,7 @@ export class AuthService {
     private readonly userRepository: UserRepository,
   ) {}
 
-  async login(dto: LoginRequest): Promise<LoginResponse> {
+  async login(dto: LoginRequest): Promise<string> {
     const user = await this.userRepository.findUserByEmail(dto.email);
 
     if (!user) {
@@ -26,9 +25,7 @@ export class AuthService {
       throw new UnauthorizedException("Invalid credentials");
     }
 
-    const token = this.jwtService.sign({ sub: user.email });
-
-    return new LoginResponse(token);
+    return this.jwtService.sign({ sub: user.email });
   }
 
   async validateToken(token: string): Promise<User> {
